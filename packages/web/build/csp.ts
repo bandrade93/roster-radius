@@ -20,6 +20,25 @@ export const CONTENT_SECURITY_POLICY = [
   "form-action 'none'",
 ].join('; ');
 
+/**
+ * Policy of the offline HTML report (task 1.5.2). The report is one file, opened
+ * from disk, so its script and styles are inside it: they are allowed by their
+ * SHA-256 hash, and nothing else may run. It may not connect anywhere either.
+ */
+export function reportContentSecurityPolicy(hashes: { readonly scripts: readonly string[]; readonly styles: readonly string[] }): string {
+  const allowed = (list: readonly string[]) => list.map((hash) => `'sha256-${hash}'`).join(' ') || "'none'";
+
+  return [
+    "default-src 'none'",
+    `script-src ${allowed(hashes.scripts)}`,
+    `style-src ${allowed(hashes.styles)}`,
+    'img-src data:',
+    "connect-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ');
+}
+
 /** Adds the policy to index.html in the production build. */
 export function contentSecurityPolicy(): Plugin {
   return {

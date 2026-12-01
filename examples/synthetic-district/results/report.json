@@ -2103,7 +2103,7 @@
         ],
         "students": 1660,
         "staff": 0,
-        "message": "ShelfScan receives passwords through sftp:Library Systems Co. Use single sign-on instead and stop sending Student password."
+        "message": "ShelfScan receives student password through SFTP. Use single sign-on instead, and stop sending it."
       },
       {
         "vendorId": "Food Services Co",
@@ -2117,7 +2117,7 @@
         "severity": "high",
         "contractId": "FOOD-2023",
         "fields": [],
-        "message": "Contract FOOD-2023 with Food Services Co expired on 2026-06-30, and LunchLine still receives data about 1660 students. Renew it or stop the flow and ask for deletion."
+        "message": "Contract FOOD-2023 with Food Services Co ended on June 30, 2026, and LunchLine still receives data about 1,660 students. Renew it, or stop the flow and ask for deletion."
       },
       {
         "vendorId": "Family Messaging LLC",
@@ -2137,7 +2137,7 @@
           "student.first_name",
           "student.last_name"
         ],
-        "message": "FamilyTalk receives data about 1600 students and no data privacy agreement with Family Messaging LLC covers it."
+        "message": "FamilyTalk receives data about 1,600 students, and no data privacy agreement with Family Messaging LLC covers it."
       },
       {
         "vendorId": "Acme Learning",
@@ -2153,7 +2153,7 @@
         ],
         "students": 690,
         "staff": 0,
-        "message": "ReadWell receives data its category does not need: Date of birth. Stop sharing these fields in clever, or record why the app needs them."
+        "message": "ReadWell receives data its category does not need: date of birth. Stop sending it through Clever, or record why the app needs it."
       },
       {
         "vendorId": "Acme Learning",
@@ -2169,7 +2169,7 @@
         "fields": [
           "student.iep_status"
         ],
-        "message": "ReadWell receives Individualized Education Program (IEP) status, but the contract does not authorize Special Indicator in Exhibit B. Stop sharing these fields or amend the contract."
+        "message": "ReadWell receives Individualized Education Program (IEP) status, but the contract does not authorize Special Indicator in Exhibit B. Stop sending it, or amend the contract."
       },
       {
         "vendorId": "Acme Learning",
@@ -2187,7 +2187,7 @@
         ],
         "students": 450,
         "staff": 0,
-        "message": "MathPath receives data its category does not need: Student home address, Free or reduced-price lunch status, Date of birth. Stop sharing these fields in sftp:Acme Learning, or record why the app needs them."
+        "message": "MathPath receives data its category does not need: student home address, free or reduced-price lunch status and date of birth. Stop sending these fields through SFTP, or record why the app needs them."
       },
       {
         "vendorId": "Acme Learning",
@@ -2204,7 +2204,7 @@
           "student.address",
           "student.frl_status"
         ],
-        "message": "MathPath receives Student home address, Free or reduced-price lunch status, but the contract does not authorize Student Contact Information, Special Indicator in Exhibit B. Stop sharing these fields or amend the contract."
+        "message": "MathPath receives student home address and free or reduced-price lunch status, but the contract does not authorize Student Contact Information or Special Indicator in Exhibit B. Stop sending these fields, or amend the contract."
       },
       {
         "vendorId": "Family Messaging LLC",
@@ -2220,7 +2220,7 @@
         ],
         "students": 1600,
         "staff": 0,
-        "message": "FamilyTalk receives sensitive data that only some apps of its category use: Home language. Confirm that a feature in use needs it."
+        "message": "FamilyTalk receives sensitive data that only some apps of its category use: home language. Confirm that a feature in use needs it."
       },
       {
         "vendorId": "Classroom Cloud Inc",
@@ -2234,7 +2234,7 @@
         "severity": "info",
         "contractId": "CLOUD-2024",
         "fields": [],
-        "message": "Contract CLOUD-2024 with Classroom Cloud Inc expires on 2026-12-31, in 44 days. Plan the renewal or the end of the flow."
+        "message": "Contract CLOUD-2024 with Classroom Cloud Inc ends on December 31, 2026, in 44 days. Plan the renewal or the end of the flow."
       },
       {
         "vendorId": "Acme Learning",
@@ -3944,7 +3944,7 @@
           "inventoryLines": [
             6
           ],
-          "message": "Family Messaging LLC receives data about 1,600 students (Home language, Guardian email, Guardian name, Guardian phone, Student first name, Student last name), but the district's published list does not name it. Add it to the publication, or stop the flow."
+          "message": "Family Messaging LLC receives data about 1,600 students (home language, guardian email, guardian name, guardian phone, student first name and student last name), but the district's published list does not name it. Add it to the publication, or stop the flow."
         },
         {
           "kind": "undisclosed_vendor",
@@ -3971,7 +3971,7 @@
           "inventoryLines": [
             5
           ],
-          "message": "QuizHub Inc receives data about 116 students (Student email, Student first name, Student last name), but the district's published list does not name it. Add it to the publication, or stop the flow."
+          "message": "QuizHub Inc receives data about 116 students (student email, student first name and student last name), but the district's published list does not name it. Add it to the publication, or stop the flow."
         },
         {
           "kind": "undisclosed_data",
@@ -3997,7 +3997,7 @@
           "inventoryLines": [
             9
           ],
-          "message": "RouteRider receives Student home address for 1,660 students, but the published list for Transit Apps LLC does not include Student Contact Information. Update the publication, or stop sharing these fields."
+          "message": "RouteRider receives student home address for 1,660 students, but the published list for Transit Apps LLC does not include Student Contact Information. Update the publication, or stop sending it."
         },
         {
           "kind": "undisclosed_data",
@@ -4023,7 +4023,7 @@
           "inventoryLines": [
             2
           ],
-          "message": "ReadWell receives Individualized Education Program (IEP) status for 690 students, but the published list for Acme Learning does not include Special Indicator. Update the publication, or stop sharing these fields."
+          "message": "ReadWell receives Individualized Education Program (IEP) status for 690 students, but the published list for Acme Learning does not include Special Indicator. Update the publication, or stop sending it."
         },
         {
           "kind": "undisclosed_data",
@@ -4051,7 +4051,7 @@
           "inventoryLines": [
             3
           ],
-          "message": "MathPath receives Student home address, Free or reduced-price lunch status for 450 students, but the published list for Acme Learning does not include Special Indicator, Student Contact Information. Update the publication, or stop sharing these fields."
+          "message": "MathPath receives student home address and free or reduced-price lunch status for 450 students, but the published list for Acme Learning does not include Special Indicator or Student Contact Information. Update the publication, or stop sending these fields."
         },
         {
           "kind": "no_longer_receives",

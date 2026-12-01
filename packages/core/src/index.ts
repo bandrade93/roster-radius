@@ -20,3 +20,4 @@ export * from './reduction/index.js';
 export * from './disclosure/index.js';
 export * from './trace/index.js';
 export * from './output/index.js';
+export { channelName } from './text.js';

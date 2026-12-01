@@ -32,14 +32,15 @@ Build the page with **React, Vite and TypeScript**, as the package `packages/web
 
 - **Same repository.** The page and the engine change, are tested and are released together, and a reviewer can audit both in one place. Only the hosted platform will live in a separate, private repository.
 - **The engine runs in a Web Worker.** The worker reads the files, runs the analysis and keeps the resolved flows, with their identifiers, in its own memory. The page receives only the report, which holds no identifiers. Incident reports, reduction simulations and the notification list are requested from the worker, which answers from the flows it holds.
-- **No network.** The production build sets a Content Security Policy with `connect-src 'none'`, and allows scripts, styles, workers and images only from the page itself. The page loads no outside resource. An end-to-end test will check that no request is made (task 1.6.1).
+- **No network.** The production build sets a Content Security Policy with `connect-src 'none'`, and allows scripts, styles, workers and images only from the page itself. The page loads no outside resource. The end-to-end tests (`packages/web/e2e`) fail on any request outside the page's own files and on any console error, which is where the browser reports a blocked policy.
 - **Distribution.** The standard Vite build: a static folder that can be hosted anywhere, such as GitHub Pages, with no server code. For development, `npm run dev`.
 - **The engine is used from its source** through an alias, until it gets its own build for publication on npm (task 1.6.5).
-- **Accessibility target:** WCAG 2.1 Level AA, checked in the end-to-end tests.
+- **Accessibility target:** WCAG 2.1 Level AA, checked in the end-to-end tests with axe on every screen, and by using the page with the keyboard only.
+- **The HTML report** (task 1.5.2, added on 2026-12-01) is a second build of the same result screens, read only and without the worker, from `report.html` and `vite.report.config.ts`. Its script and styles are put inside the HTML, so the report is one file that opens from disk; its Content Security Policy allows them by their SHA-256 hash and still sets `connect-src 'none'`. The page builds this template when the district first saves an HTML report, and writes the report into it.
 
 ## Consequences
 
 - The page is a static site: there is no server that could receive data, which is easy to explain and to check.
 - Keeping identifiers in the worker means every view that needs them (incident, notification list, reduction) goes through a message to the worker. This is more code than sharing memory, and it is the point.
 - React and Vite add dependencies. They are limited to the page; the engine keeps a single runtime dependency.
-- **Open question, to decide at the release (task 1.6.5):** whether to also offer a download that works without internet. Browsers do not run the standard build when it is opened from disk, so this needs either a build that bundles the page into one HTML file or a command that serves the page on the district's own computer.
+- **Open question, to decide at the release (task 1.6.5):** whether to also offer a download that works without internet. Browsers do not run the standard build when it is opened from disk, so this needs either a build that bundles the page into one HTML file or a command that serves the page on the district's own computer. The HTML report already uses the first approach for the read-only screens; the full page would also need its worker inside the file.

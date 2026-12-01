@@ -9,5 +9,5 @@
     "types": ["vite/client", "node"],
     "paths": { "@roster-radius/core": ["../core/src/index.ts"] }
   },
-  "include": ["src", "test", "csp.ts", "vite.config.ts"]
+  "include": ["src", "test", "e2e", "build", "playwright.config.ts", "vite.config.ts", "vite.report.config.ts", "vite.shared.ts"]
 }

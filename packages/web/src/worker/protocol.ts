@@ -27,6 +27,8 @@ interface Exchanges {
   };
   readonly notification: { readonly request: { readonly scope: IncidentScope }; readonly answer: { readonly csv: string } };
   readonly reduce: { readonly request: { readonly cuts: readonly Cut[] }; readonly answer: { readonly reduction: ReductionResult } };
+  /** Forgets the last analysis, and its identifiers: a saved report is being shown instead. */
+  readonly clear: { readonly request: object; readonly answer: object };
 }
 
 export type RequestType = keyof Exchanges;
@@ -34,6 +36,11 @@ export type RequestType = keyof Exchanges;
 export type AnalysisRequest = { [K in RequestType]: { readonly type: K } & Exchanges[K]['request'] }[RequestType];
 
 export type Answer<K extends RequestType> = ({ readonly ok: true } & Exchanges[K]['answer']) | { readonly ok: false; readonly error: string };
+
+/** What the screens use to ask for results that need the identifiers. */
+export interface AnalysisRequester {
+  request<R extends AnalysisRequest>(request: R): Promise<Answer<R['type']>>;
+}
 
 /** A request as sent to the worker, numbered so each answer finds its caller. */
 export type WorkerRequest = AnalysisRequest & { readonly id: number };

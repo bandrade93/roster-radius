@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALERT_FEDERAL_BASIS, ALERT_RULES, CLASS_FEDERAL_BASIS, FEDERAL_LAWS, FEDERAL_PROVISIONS, getProvision } from '../src/index.js';
+import { ALERT_FEDERAL_BASIS, ALERT_RULES, FEDERAL_LAWS, FEDERAL_PROVISIONS, FIELD_FEDERAL_BASIS, getField, getProvision } from '../src/index.js';
 
 describe('federal basis', () => {
   it('every provision belongs to a known law and has a citation', () => {
@@ -17,8 +17,12 @@ describe('federal basis', () => {
     expect(ALERT_RULES.filter((r) => ALERT_FEDERAL_BASIS[r].length === 0)).toEqual(['unclassified_app']);
   });
 
-  it('special status rests on the school lunch act and IDEA', () => {
-    expect(CLASS_FEDERAL_BASIS.special_status?.map((id) => getProvision(id).law)).toEqual(['nsla', 'idea']);
+  it('meal eligibility rests on the school lunch act, special education on IDEA, surveys on PPRA', () => {
+    // Each law protects only its own data: meal eligibility is not special education.
+    expect(FIELD_FEDERAL_BASIS['student.frl_status']?.map((id) => getProvision(id).law)).toEqual(['nsla']);
+    expect(FIELD_FEDERAL_BASIS['student.iep_status']?.map((id) => getProvision(id).law)).toEqual(['idea']);
+    expect(FIELD_FEDERAL_BASIS['student.survey_responses']?.map((id) => getProvision(id).law)).toEqual(['ppra']);
+    for (const key of Object.keys(FIELD_FEDERAL_BASIS)) expect(getField(key as never)).toBeDefined();
   });
 
   it('every law has a source and a verification date', () => {

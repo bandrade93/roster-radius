@@ -3,7 +3,7 @@ import { zipSync, strToU8 } from 'fflate';
 import { generateSyntheticDistrict, sha256 } from '@roster-radius/core';
 import { AnalysisSession } from '../src/worker/session';
 import { decode, relativePaths } from '../src/worker/files';
-import { CONTENT_SECURITY_POLICY } from '../csp.ts';
+import { CONTENT_SECURITY_POLICY } from '../build/csp.ts';
 
 const district = generateSyntheticDistrict();
 const loaded = (prefix = '') => Object.entries(district.files).map(([path, text]) => ({ path: `${prefix}${path}`, content: new Blob([text]) }));

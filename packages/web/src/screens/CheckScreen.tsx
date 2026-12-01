@@ -66,7 +66,7 @@ const COLUMNS: readonly Column<FlowSummary>[] = [
 
 export function CheckScreen() {
   const report = useReport();
-  const { acceptedIncomplete, acceptIncomplete } = useAnalysis();
+  const { acceptedIncomplete, acceptIncomplete, origin } = useAnalysis();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const files = describeFiles(report);
@@ -84,7 +84,7 @@ export function CheckScreen() {
   return (
     <>
       <PageHeader title="Check your files">
-        Every file was read on this computer. Errors must be fixed before the results can be shown; warnings are worth reviewing, but do not stop them.
+        {origin.kind === 'analysis' ? 'Every file was read on this computer.' : 'Every file was read on the computer that made this report.'} Errors must be fixed before the results can be shown; warnings are worth reviewing, but do not stop them.
       </PageHeader>
 
       <Card title="Files read">
@@ -142,9 +142,11 @@ export function CheckScreen() {
       <div className={styles.actions}>
         {access === 'blocked' && <p className={styles.blocked}>No results can be calculated from these files: the roster gave no students or staff, or no inventory row could be read. Fix the files and load them again.</p>}
         {access === 'needs-confirmation' && <p className={styles.blocked}>Fix the errors above and load the files again to see complete results.</p>}
-        <Button variant="secondary" onClick={() => navigate('/')}>
-          Load other files
-        </Button>
+        {origin.kind !== 'file' && (
+          <Button variant="secondary" onClick={() => navigate('/')}>
+            Load other files
+          </Button>
+        )}
         {access === 'needs-confirmation' && (
           <Button variant="secondary" onClick={() => setConfirming(true)}>
             Show results anyway

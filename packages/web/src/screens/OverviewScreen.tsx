@@ -1,67 +1,24 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import type { Population } from '@roster-radius/core';
 import { useReport } from '../app/AnalysisContext';
-import { alertCounts, disclosureSummary, fieldLabel, sharedFieldsBySensitivity, usesDefaultWeights, vendorRows, type VendorRow } from '../app/overview';
+import { alertCounts, disclosureSummary, fieldLabel, sharedFieldsBySensitivity, usesDefaultWeights, vendorRows } from '../app/overview';
 import { Bar } from '../components/Bar';
 import { Card } from '../components/Card';
 import { PageHeader } from '../components/PageHeader';
 import { RangeValue } from '../components/RangeValue';
-import { Segmented } from '../components/Segmented';
 import { SeverityBadge } from '../components/SeverityBadge';
 import { StatCard, StatGrid } from '../components/StatCard';
-import { Table, type Column } from '../components/Table';
-import { Tag } from '../components/Tag';
+import { VendorTable } from '../components/VendorTable';
 import { formatDate, formatNumber, plural } from '../format/numbers';
 import styles from './OverviewScreen.module.css';
 
 const SHARED_SHOWN = 8;
 
-const POPULATIONS = [
-  { value: 'students', label: 'Students' },
-  { value: 'staff', label: 'Staff' },
-] as const;
-
-function vendorColumns(population: Population): readonly Column<VendorRow>[] {
-  return [
-    {
-      key: 'vendor',
-      header: 'Vendor',
-      render: (v) => (
-        <>
-          <Link to={`/vendors/${encodeURIComponent(v.vendorId)}`} className={styles.strong}>
-            {v.vendorId}
-          </Link>
-          <br />
-          <span className={styles.muted}>
-            {v.apps.join(', ')} · {v.channels.join(', ')}
-          </span>
-        </>
-      ),
-    },
-    { key: 'people', header: population === 'students' ? 'Students' : 'Staff', align: 'right', render: (v) => <RangeValue range={v.people} /> },
-    {
-      key: 'score',
-      header: 'Exposure score',
-      render: (v) => (
-        <div className={styles.score}>
-          <span className={styles.scoreValue}>{formatNumber(v.points)}</span>
-          <Bar share={v.share} />
-        </div>
-      ),
-    },
-    { key: 'class', header: 'Most sensitive', render: (v) => (v.topClass ? <Tag>{v.topClass}</Tag> : '—') },
-    { key: 'fields', header: 'Most sensitive data received', render: (v) => v.topFields.join(', ') },
-  ];
-}
-
 export function OverviewScreen() {
   const report = useReport();
   const { totals } = report;
-  const [population, setPopulation] = useState<Population>('students');
   const [allShared, setAllShared] = useState(false);
 
-  const vendors = vendorRows(report, population);
   const sharedAll = sharedFieldsBySensitivity(report);
   const shared = allShared ? sharedAll : sharedAll.slice(0, SHARED_SHOWN);
   const disclosure = disclosureSummary(report);
@@ -114,12 +71,7 @@ export function OverviewScreen() {
       </Card>
 
       <Card title="Vendors by exposure" description="Exposure score: each person counted once per vendor, with the weights of every field the vendor receives about them. Used to rank, not a probability of breach.">
-        <Segmented label="Show vendors by" options={POPULATIONS} value={population} onChange={setPopulation} />
-        {vendors.length === 0 ? (
-          <p className={styles.muted}>No vendor receives {population} data.</p>
-        ) : (
-          <Table caption={`Vendors by exposure, ${population}`} columns={vendorColumns(population)} rows={vendors} rowKey={(v) => v.vendorId} minWidth={900} />
-        )}
+        <VendorTable report={report} />
       </Card>
 
       <div className={styles.pair}>

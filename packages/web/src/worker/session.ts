@@ -51,17 +51,24 @@ export class AnalysisSession {
 
       case 'analyze': {
         const read = await readFiles(request.files);
-        const analysis = await analyzeFiles(read.texts, { today: request.today, inputs: read.inputs, ...(read.roster ? { roster: read.roster } : {}) });
+        const analysis = await analyzeFiles(read.texts, { today: request.today, inputs: read.inputs, roster: read.roster });
         const issues = [...read.issues, ...analysis.report.issues];
         const report = read.issues.length > 0 ? { ...analysis.report, issues, completeness: completenessOf(issues) } : analysis.report;
-        this.current = { analysis: { ...analysis, report }, roster: read.roster! };
+        this.current = { analysis: { ...analysis, report }, roster: read.roster };
 
         return { ok: true, report };
       }
 
       case 'incident': {
         const { analysis, roster } = this.require();
-        const incident = incidentReport({ flows: analysis.flows, roster, scope: request.scope, notifiedOn: request.notifiedOn, ...(request.state ? { state: request.state } : {}) });
+        const incident = incidentReport({
+          flows: analysis.flows,
+          roster,
+          scope: request.scope,
+          notifiedOn: request.notifiedOn,
+          completeness: analysis.report.completeness,
+          ...(request.state ? { state: request.state } : {}),
+        });
 
         return { ok: true, incident };
       }
@@ -70,6 +77,12 @@ export class AnalysisSession {
         const { analysis, roster } = this.require();
 
         return { ok: true, csv: notificationCsv({ flows: analysis.flows, roster, scope: request.scope }) };
+      }
+
+      case 'clear': {
+        this.current = undefined;
+
+        return { ok: true };
       }
 
       case 'reduce': {

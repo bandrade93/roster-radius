@@ -1,6 +1,6 @@
 import { getField, type FieldKey } from '../catalog/index.js';
 import type { SensitivityClass } from '../catalog/sensitivity.js';
-import { isValidDate } from '../csv/index.js';
+import { isValidDate, toCsv } from '../csv/index.js';
 import type { Range, ResolvedFlow, WeightOverrides } from '../exposure/formula.js';
 import { exposureWithIds, resolveWeights } from '../exposure/formula.js';
 import { METHODOLOGY_VERSION } from '../version.js';
@@ -35,6 +35,8 @@ export interface IncidentInput {
   /** The district's state, for deadlines and state rules. Omit for federal rules only. */
   readonly state?: StateCode;
   readonly weights?: WeightOverrides;
+  /** The completeness of the analysis the flows come from, so an incident from incomplete files says so. */
+  readonly completeness?: { readonly complete: boolean; readonly rowsLeftOut: number };
 }
 
 export interface AffectedField {
@@ -77,6 +79,8 @@ export interface IncidentReport {
   readonly scope: IncidentScope;
   readonly notifiedOn: string;
   readonly state?: StateCode;
+  /** Present when the analysis left rows out because of errors: the people affected may be more. */
+  readonly completeness?: { readonly complete: boolean; readonly rowsLeftOut: number };
   readonly vendors: readonly string[];
   readonly apps: readonly string[];
   readonly channels: readonly string[];
@@ -200,14 +204,9 @@ export function incidentReport(input: IncidentInput): IncidentReport {
     staff,
     deadlines,
     findings: findingsFor(input.state, students, staffFields, studentFields),
+    ...(input.completeness && !input.completeness.complete ? { completeness: input.completeness } : {}),
     disclaimer: LEGAL_DISCLAIMER,
   };
-}
-
-/** Prevents a spreadsheet from running a value as a formula. */
-function cell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 /**
@@ -244,5 +243,5 @@ export function notificationCsv(input: Omit<IncidentInput, 'notifiedOn' | 'state
       rows.push([population === 'students' ? 'student' : 'staff', sourced, districtId, labels.join('; '), [...p.apps].sort().join('; ')]);
     }
   }
-  return rows.map((r) => r.map(cell).join(',')).join('\n') + '\n';
+  return toCsv(rows);
 }

@@ -1,5 +1,5 @@
 import type { AlertRule } from '../alerts/index.js';
-import type { SensitivityClass } from '../catalog/sensitivity.js';
+import type { FieldKey } from '../catalog/index.js';
 import type { LegalSource } from './states.js';
 
 /**
@@ -169,10 +169,17 @@ export const ALERT_FEDERAL_BASIS: Readonly<Record<AlertRule, readonly FederalPro
   unclassified_app: [],
 };
 
-/** Federal provisions that protect specific sensitivity classes, beyond FERPA. */
-export const CLASS_FEDERAL_BASIS: Readonly<Partial<Record<SensitivityClass, readonly FederalProvisionId[]>>> = {
-  special_status: ['nsla.eligibility', 'idea.confidentiality'],
-  behavioral: ['ppra.protected_areas'],
+/**
+ * Federal provisions that protect specific fields, beyond FERPA. Kept per
+ * field, not per sensitivity class: a class such as special status holds both
+ * meal eligibility (National School Lunch Act) and special education (IDEA),
+ * and each law protects only its own data.
+ */
+export const FIELD_FEDERAL_BASIS: Readonly<Partial<Record<FieldKey, readonly FederalProvisionId[]>>> = {
+  'student.frl_status': ['nsla.eligibility'],
+  'student.iep_status': ['idea.confidentiality'],
+  'student.disability': ['idea.confidentiality'],
+  'student.survey_responses': ['ppra.protected_areas'],
 };
 
 export function getProvision(id: FederalProvisionId): FederalProvision {

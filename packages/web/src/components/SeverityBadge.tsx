@@ -1,7 +1,7 @@
 import type { Severity } from '@roster-radius/core';
 import styles from './SeverityBadge.module.css';
 
-const LABELS: Record<Severity, string> = { critical: 'Critical', high: 'High', medium: 'Medium', info: 'Info' };
+export const SEVERITY_LABELS: Readonly<Record<Severity, string>> = { critical: 'Critical', high: 'High', medium: 'Medium', info: 'Info' };
 
 function Icon({ severity }: { readonly severity: Severity }) {
   const common = { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, 'aria-hidden': true };
@@ -36,7 +36,7 @@ function Icon({ severity }: { readonly severity: Severity }) {
 }
 
 export function SeverityBadge({ severity, count }: { readonly severity: Severity; readonly count?: number }) {
-  const text = count === undefined ? LABELS[severity] : `${count} ${LABELS[severity].toLowerCase()}`;
+  const text = count === undefined ? SEVERITY_LABELS[severity] : `${count} ${SEVERITY_LABELS[severity].toLowerCase()}`;
 
   return (
     <span className={`${styles.badge} ${styles[severity]}`}>

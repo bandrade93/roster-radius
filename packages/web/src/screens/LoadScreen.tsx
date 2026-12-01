@@ -7,6 +7,7 @@ import inventoryTemplate from '../../../../docs/formats/inventory-template.csv?u
 import { useAnalysis } from '../app/AnalysisContext';
 import { EMPTY, forSlot, fromFolder, localToday, merge, missing, withoutSlot, type FileSet, type Slot } from '../app/districtFiles';
 import { filesFromDrop, filesFromFolderInput } from '../app/drop';
+import { openReport } from '../app/savedReport';
 import { Button } from '../components/Button';
 import { FileSlot } from '../components/FileSlot';
 import styles from './LoadScreen.module.css';
@@ -24,6 +25,7 @@ export function LoadScreen() {
   const [dragging, setDragging] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string>();
+  const [openError, setOpenError] = useState<string>();
 
   const loadedIn = (slot: Slot) => files.files.filter((f) => f.slot === slot).map((f) => f.name);
   const choose = (slot: Slot) => (chosen: File[]) => setFiles((set) => merge(slot === 'oneroster' || slot === 'vendorFiles' ? set : withoutSlot(set, slot), { files: forSlot(slot, chosen), ignored: [] }));
@@ -38,6 +40,8 @@ export function LoadScreen() {
     setWorking(false);
 
     if (!answer.ok) {
+      // The worker forgets the last analysis when one fails, so the page must not keep showing it.
+      setReport(undefined);
       setError(answer.error);
       return;
     }
@@ -45,6 +49,19 @@ export function LoadScreen() {
     if ('report' in answer) {
       setReport(answer.report);
       navigate(request.type === 'sample' ? '/overview' : '/check');
+    }
+  };
+
+  const openSaved = async (file: File) => {
+    setOpenError(undefined);
+
+    try {
+      const { report, origin } = openReport(await file.text(), file.name);
+      await client.request({ type: 'clear' });
+      setReport(report, origin);
+      navigate('/overview');
+    } catch (e) {
+      setOpenError(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -81,6 +98,26 @@ export function LoadScreen() {
           <a href={`${REPOSITORY}/METHODOLOGY.md`} target="_blank" rel="noreferrer">
             Read the methodology
           </a>
+        </div>
+        <div className={styles.open}>
+          <p className={styles.openTitle}>Open a saved report</p>
+          <p className={styles.openText}>A report you saved earlier, as JSON or HTML, to read it again without loading the files. It holds no student data.</p>
+          <label className={styles.openButton}>
+            Choose a saved report
+            <input
+              className="visually-hidden"
+              type="file"
+              accept=".json,.html,application/json,text/html"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) void openSaved(file);
+              }}
+            />
+          </label>
+          <div role="status" aria-live="polite">
+            {openError && <p className={styles.error}>{openError}</p>}
+          </div>
         </div>
         <label className={styles.field}>
           Your state

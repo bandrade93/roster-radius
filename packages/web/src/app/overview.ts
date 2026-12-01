@@ -6,7 +6,8 @@ export interface VendorRow {
   readonly apps: readonly string[];
   readonly channels: readonly string[];
   readonly people: Range;
-  readonly points: number;
+  /** The exposure score, a range when some flows give only a count. */
+  readonly points: Range;
   /** Share of the highest score in the table, from 0 to 1, for the bar. */
   readonly share: number;
   readonly topClass: string | undefined;
@@ -43,7 +44,7 @@ export function vendorRows(report: DistrictReport, population: Population): Vend
       apps: unique(flows.map((f) => f.app)),
       channels: unique(flows.map((f) => channelLabel(f.channel))),
       people: v.people,
-      points: v.points.max,
+      points: v.points,
       share: v.points.max / top,
       topClass: v.topClass ? SENSITIVITY_CLASSES[v.topClass].label : undefined,
       topFields: mostSensitive(v, report.weights),

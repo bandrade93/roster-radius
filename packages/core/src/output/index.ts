@@ -11,3 +11,4 @@ export {
   type RosterRadiusDocument,
   type SerializeOptions,
 } from './json.js';
+export { extractDocument, htmlReport, REPORT_DATA_ID, ReportTemplateError, reportTitle } from './html.js';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeFiles, canRead, CORE_VERSION, DocumentError, FORMAT_VERSION, generateSyntheticDistrict, parseDocument, serializeDocument } from '../src/index.js';
+import { analyzeFiles, canRead, CORE_VERSION, DocumentError, extractDocument, FORMAT_VERSION, generateSyntheticDistrict, htmlReport, parseDocument, ReportTemplateError, serializeDocument } from '../src/index.js';
 import { buildExamples } from '../../../scripts/examples.js';
 import pkg from '../package.json?raw';
 import exampleReport from '../../../examples/synthetic-district/results/report.json?raw';
@@ -37,7 +37,7 @@ describe('saved documents', async () => {
     expect(() => parseDocument('{nope')).toThrow('not valid JSON');
     expect(() => parseDocument('{"name":"x"}')).toThrow('not a RosterRadius document');
     expect(() => parseDocument(as({ kind: 'roster' }))).toThrow('Unknown document kind');
-    expect(() => parseDocument(as({}), 'incident-report')).toThrow('Expected a incident-report, but the file is a district-report');
+    expect(() => parseDocument(as({}), 'incident-report')).toThrow('This file is a district report, not an incident report.');
     expect(() => parseDocument(as({ formatVersion: '9.0.0' }))).toThrow('a newer version');
     expect(() => parseDocument(as({ formatVersion: 'one' }))).toThrow('no valid format version');
     expect(() => parseDocument(as({ data: { ...doc.data, totals: undefined } }))).toThrow('missing totals');
@@ -62,5 +62,40 @@ describe('saved documents', async () => {
     expect(lf(exampleReport)).toBe(examples['results/report.json']);
     expect(lf(exampleIncident)).toBe(examples['results/incident-acme-il.json']);
     expect(parseDocument(lf(exampleIncident), 'incident-report').data.deadlines.length).toBeGreaterThan(0);
+  });
+});
+
+describe('html report', async () => {
+  const district = generateSyntheticDistrict();
+  const { report } = await analyzeFiles(district.files, { today: district.today });
+  const template = '<!doctype html><html><head><title>RosterRadius report</title></head><body><script type="application/json" id="rosterradius-document"></script></body></html>';
+
+  it('embeds the document so it can be read back from the page', () => {
+    const html = htmlReport(template, report, { generatedAt: '2026-11-26T12:00:00.000Z' });
+    const text = extractDocument(html);
+
+    expect(text).toBeDefined();
+    expect(parseDocument(text!, 'district-report').data).toEqual(report);
+    expect(parseDocument(text!).generatedAt).toBe('2026-11-26T12:00:00.000Z');
+    expect(html).toContain('<title>RosterRadius report, 2026-11-17</title>');
+  });
+
+  it('says in the title when the report is incomplete', () => {
+    const html = htmlReport(template, { ...report, completeness: { complete: false, rowsLeftOut: 2 } });
+
+    expect(html).toContain('<title>RosterRadius report, 2026-11-17 (incomplete)</title>');
+  });
+
+  it('keeps text in the report from closing the data block', () => {
+    const hostile = { ...report, alerts: [{ ...report.alerts[0]!, message: '</script><script>alert(1)</script><!--' }] };
+    const html = htmlReport(template, hostile);
+
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    expect(parseDocument(extractDocument(html)!, 'district-report').data.alerts[0]!.message).toBe('</script><script>alert(1)</script><!--');
+  });
+
+  it('refuses a template without exactly one empty data block', () => {
+    expect(() => htmlReport('<html></html>', report)).toThrow(ReportTemplateError);
+    expect(extractDocument('<html></html>')).toBeUndefined();
   });
 });

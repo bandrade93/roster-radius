@@ -3,6 +3,7 @@ import { recordsAllowedData, type Contract } from '../contracts/types.js';
 import { SENSITIVITY_CLASSES } from '../catalog/sensitivity.js';
 import { fieldNeed, type AppCategory } from '../baselines/index.js';
 import { exposureWithIds, type PeopleScope, type ResolvedFlow } from '../exposure/formula.js';
+import { channelName, count, day, inSentence, listOf } from '../text.js';
 
 /**
  * Alert rules, v0.1.
@@ -90,7 +91,7 @@ const bySensitivity = (keys: Iterable<FieldKey>): FieldKey[] =>
   [...new Set(keys)].sort((a, b) => weightOf(b) - weightOf(a) || a.localeCompare(b));
 const sizeOf = (scope: PeopleScope | undefined): number =>
   scope === undefined ? 0 : scope instanceof Set ? scope.size : (scope as { count: number }).count;
-const list = (keys: readonly FieldKey[]): string => keys.map((k) => getField(k)!.label).join(', ');
+const list = (keys: readonly FieldKey[]): string => listOf(keys.map((k) => inSentence(getField(k)!.label)));
 
 function flowAlerts(flow: ResolvedFlow, category: AppCategory | undefined): Alert[] {
   const base = { vendorId: flow.vendorId, appId: flow.appId, channel: flow.channel, lines: flow.line !== undefined ? [flow.line] : [] };
@@ -108,7 +109,7 @@ function flowAlerts(flow: ResolvedFlow, category: AppCategory | undefined): Aler
       severity: 'critical',
       fields: passwords,
       ...affected(passwords),
-      message: `${flow.appId} receives passwords through ${flow.channel}. Use single sign-on instead and stop sending ${list(passwords)}.`,
+      message: `${flow.appId} receives ${list(passwords)} through ${channelName(flow.channel)}. Use single sign-on instead, and stop sending ${passwords.length === 1 ? 'it' : 'them'}.`,
     });
   }
 
@@ -133,7 +134,7 @@ function flowAlerts(flow: ResolvedFlow, category: AppCategory | undefined): Aler
       severity: unexpected.some((k) => weightOf(k) >= 4) ? 'high' : 'medium',
       fields: unexpected,
       ...affected(unexpected),
-      message: `${flow.appId} receives data its category does not need: ${list(unexpected)}. Stop sharing these fields in ${flow.channel}, or record why the app needs them.`,
+      message: `${flow.appId} receives data its category does not need: ${list(unexpected)}. Stop sending ${unexpected.length === 1 ? 'it' : 'these fields'} through ${channelName(flow.channel)}, or record why the app needs ${unexpected.length === 1 ? 'it' : 'them'}.`,
     });
   }
 
@@ -169,7 +170,7 @@ function contractAlerts(appId: string, flows: readonly ResolvedFlow[], input: Al
         rule: 'no_contract',
         severity: 'high',
         fields: studentFields,
-        message: `${appId} receives data about ${students} students and no data privacy agreement with ${vendorId} covers it.`,
+        message: `${appId} receives data about ${count(students)} students, and no data privacy agreement with ${vendorId} covers it.`,
       },
     ];
   }
@@ -184,7 +185,7 @@ function contractAlerts(appId: string, flows: readonly ResolvedFlow[], input: Al
         severity: 'high',
         contractId: last.id,
         fields: [],
-        message: `Contract ${last.id} with ${vendorId} expired on ${last.expiresOn}, and ${appId} still receives data about ${students} students. Renew it or stop the flow and ask for deletion.`,
+        message: `Contract ${last.id} with ${vendorId} ended on ${day(last.expiresOn!)}, and ${appId} still receives data about ${count(students)} students. Renew it, or stop the flow and ask for deletion.`,
       },
     ];
   }
@@ -202,14 +203,14 @@ function contractAlerts(appId: string, flows: readonly ResolvedFlow[], input: Al
         return category !== null && !categories.has(category);
       });
   if (outside.length > 0) {
-    const categories = [...new Set(outside.map((k) => getField(k)!.exhibitB))].join(', ');
+    const categories = listOf([...new Set(outside.map((k) => getField(k)!.exhibitB!))], 'or');
     alerts.push({
       ...base,
       rule: 'contract_mismatch',
       severity: outside.some((k) => weightOf(k) >= 4) ? 'high' : 'medium',
       contractId: active.length === 1 ? active[0]!.id : undefined,
       fields: outside,
-      message: `${appId} receives ${list(outside)}, but the contract does not authorize ${categories} in Exhibit B. Stop sharing these fields or amend the contract.`,
+      message: `${appId} receives ${list(outside)}, but the contract does not authorize ${categories} in Exhibit B. Stop sending ${outside.length === 1 ? 'it' : 'these fields'}, or amend the contract.`,
     });
   }
 
@@ -224,7 +225,7 @@ function contractAlerts(appId: string, flows: readonly ResolvedFlow[], input: Al
         severity: 'info',
         contractId: last.id,
         fields: [],
-        message: `Contract ${last.id} with ${vendorId} expires on ${last.expiresOn}, in ${days} days. Plan the renewal or the end of the flow.`,
+        message: `Contract ${last.id} with ${vendorId} ends on ${day(last.expiresOn!)}, in ${count(days)} ${days === 1 ? 'day' : 'days'}. Plan the renewal or the end of the flow.`,
       });
     }
   }

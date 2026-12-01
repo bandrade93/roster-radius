@@ -8,8 +8,8 @@ export { relativePaths };
 export interface ReadFiles {
   /** Text files by path, relative to the folder the district chose. */
   readonly texts: Record<string, string>;
-  /** The roster, when it came as a zip. */
-  readonly roster?: Roster;
+  /** The roster, from a zip or from its CSV files. */
+  readonly roster: Roster;
   /** Hash of each file's bytes, as loaded. */
   readonly inputs: readonly InputFile[];
   readonly issues: readonly AnalysisIssue[];
@@ -68,10 +68,7 @@ export async function readFiles(files: readonly LoadedFile[]): Promise<ReadFiles
     }
   }
 
-  if (!roster) {
-    const oneroster = Object.entries(texts).filter(([p]) => inputRole(p) === 'oneroster');
-    roster = await readOneRosterFiles(oneroster);
-  }
+  roster ??= await readOneRosterFiles(Object.entries(texts).filter(([p]) => inputRole(p) === 'oneroster'));
 
   return { texts, roster, inputs, issues };
 }

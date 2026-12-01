@@ -1,7 +1,10 @@
+import type { DistrictReport } from '@roster-radius/core';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useAnalysis } from '../app/AnalysisContext';
 import { resultsAccess } from '../app/check';
-import { plural } from '../format/numbers';
+import { downloadText } from '../app/download';
+import { reportFileName, saveReport } from '../app/savedReport';
+import { formatDate, plural } from '../format/numbers';
 import { Logo } from './Logo';
 import styles from './AppShell.module.css';
 
@@ -14,8 +17,13 @@ const SECTIONS = [
   { to: '/incident', label: 'Incident' },
 ] as const;
 
-export function AppShell() {
-  const { report, acceptedIncomplete } = useAnalysis();
+interface AppShellProps {
+  /** Saves the report as an offline HTML report. The offline report itself cannot make another, so it leaves this out. */
+  readonly saveHtml?: (report: DistrictReport) => Promise<void>;
+}
+
+export function AppShell({ saveHtml }: AppShellProps) {
+  const { report, acceptedIncomplete, origin } = useAnalysis();
   const { pathname } = useLocation();
   const open = report !== undefined && resultsAccess(report, acceptedIncomplete) === 'open';
   const sections = open ? SECTIONS : SECTIONS.slice(0, 1);
@@ -41,6 +49,18 @@ export function AppShell() {
               ))}
             </nav>
           )}
+          {report && (
+            <div className={styles.saves}>
+              {saveHtml && (
+                <button type="button" className={styles.save} onClick={() => void saveHtml(report)}>
+                  Save report
+                </button>
+              )}
+              <button type="button" className={styles.save} onClick={() => downloadText(reportFileName(report), saveReport(report), 'application/json')}>
+                Save JSON
+              </button>
+            </div>
+          )}
           <span className={styles.local}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -50,6 +70,22 @@ export function AppShell() {
           </span>
         </div>
       </header>
+      {report && origin.kind === 'file' && (
+        <div className={styles.saved}>
+          <p className={styles.savedText}>
+            <strong>RosterRadius report</strong>
+            {origin.generatedAt && ` saved on ${formatDate(origin.generatedAt.slice(0, 10))}`}, results for {formatDate(report.today)}. Read only: to list the people affected by an incident or simulate a reduction, load the district's files in RosterRadius.
+          </p>
+        </div>
+      )}
+      {report && origin.kind === 'saved' && (
+        <div className={styles.saved}>
+          <p className={styles.savedText}>
+            <strong>Saved report</strong> {origin.name}
+            {origin.generatedAt && `, saved on ${formatDate(origin.generatedAt.slice(0, 10))}`}, results for {formatDate(report.today)}. Read only: the incident list and reduction simulations need the original files. <Link to="/">Load files</Link>
+          </p>
+        </div>
+      )}
       {showIncomplete && (
         <div className={styles.incomplete}>
           <p className={styles.incompleteText}>

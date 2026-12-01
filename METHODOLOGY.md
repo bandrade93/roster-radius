@@ -158,7 +158,7 @@ Implemented in [`alerts/rules.ts`](packages/core/src/alerts/rules.ts). Each aler
 | Rule | Severity | Raised when | Federal basis |
 |---|---|---|---|
 | Password | critical | A flow carries student or staff passwords | FERPA, legitimate educational interest |
-| Unnecessary field | high, or medium | The app's category does not need the field; high when any such field has weight 4 or more | FERPA, legitimate educational interest; NSLA and IDEA for special status |
+| Unnecessary field | high, or medium | The app's category does not need the field; high when any such field has weight 4 or more | FERPA, legitimate educational interest; also NSLA for meal eligibility, IDEA for special education and disability, PPRA for survey responses |
 | No contract | high | An app receives student data and no contract covers it | FERPA, school official |
 | Contract expired | high | Every contract covering the app has expired, and data still flows | FERPA, school official |
 | Contract mismatch | high, or medium | A field's Exhibit B category is not allowed by the contracts in force; high when any such field has weight 4 or more | FERPA, school official |

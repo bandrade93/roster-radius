@@ -114,7 +114,7 @@ export function forSlot(slot: Slot, chosen: readonly File[]): DistrictFile[] {
 export function merge(set: FileSet, added: FileSet): FileSet {
   const paths = new Set(added.files.map((f) => f.path));
 
-  return { files: [...set.files.filter((f) => !paths.has(f.path)), ...added.files], ignored: [...set.ignored, ...added.ignored] };
+  return { files: [...set.files.filter((f) => !paths.has(f.path)), ...added.files], ignored: [...new Set([...set.ignored, ...added.ignored])] };
 }
 
 export function withoutSlot(set: FileSet, slot: Slot): FileSet {

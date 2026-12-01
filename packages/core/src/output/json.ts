@@ -80,6 +80,8 @@ export function canRead(version: string, current: string = FORMAT_VERSION): bool
   return a[0] === b[0] && (a[0] !== 0 || a[1] === b[1]);
 }
 
+const KIND_NAMES: Record<DocumentKind, string> = { 'district-report': 'a district report', 'incident-report': 'an incident report' };
+
 /** Fields every document of each kind must have, checked when reading. */
 const REQUIRED: Record<DocumentKind, readonly string[]> = {
   'district-report': ['methodologyVersion', 'today', 'weights', 'inputs', 'totals', 'flows', 'students', 'staff', 'alerts', 'scenarios', 'completeness', 'issues'],
@@ -104,7 +106,7 @@ export function parseDocument<K extends DocumentKind>(text: string, expected?: K
   if (!isObject(value) || value.format !== DOCUMENT_FORMAT) throw new DocumentError('The file is not a RosterRadius document.');
   const kind = value.kind;
   if (typeof kind !== 'string' || !(DOCUMENT_KINDS as readonly string[]).includes(kind)) throw new DocumentError(`Unknown document kind: ${String(kind)}.`);
-  if (expected !== undefined && kind !== expected) throw new DocumentError(`Expected a ${expected}, but the file is a ${kind}.`);
+  if (expected !== undefined && kind !== expected) throw new DocumentError(`This file is ${KIND_NAMES[kind as DocumentKind]}, not ${KIND_NAMES[expected]}.`);
   const version = value.formatVersion;
   if (typeof version !== 'string' || !parseVersion(version)) throw new DocumentError('The document has no valid format version.');
   if (!canRead(version)) {

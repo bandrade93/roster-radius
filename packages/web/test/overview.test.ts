@@ -11,7 +11,7 @@ describe('the overview', async () => {
     const rows = vendorRows(report, 'students');
 
     expect(rows.map((r) => r.vendorId)).toEqual(['Transit Apps LLC', 'Food Services Co', 'Family Messaging LLC', 'Library Systems Co', 'Acme Learning', 'Classroom Cloud Inc', 'QuizHub Inc']);
-    expect(rows[0]).toMatchObject({ points: 33200, share: 1, topClass: 'Location', apps: ['RouteRider'], channels: ['SFTP'] });
+    expect(rows[0]).toMatchObject({ points: { min: 33200, max: 33200 }, share: 1, topClass: 'Location', apps: ['RouteRider'], channels: ['SFTP'] });
     expect(rows.find((r) => r.vendorId === 'Acme Learning')).toMatchObject({ apps: ['ReadWell', 'MathPath'], channels: ['Clever', 'SFTP'] });
     expect(rows.find((r) => r.vendorId === 'Acme Learning')?.topFields).toHaveLength(3);
   });

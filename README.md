@@ -58,7 +58,12 @@ npm test
 npm run typecheck
 npm run dev      # the local page, at the address Vite prints
 npm run build    # the local page as a static site, in packages/web/dist
+npm run test:e2e # end-to-end tests of the built page in Chromium: no network request, WCAG 2.1 AA (axe), keyboard only
 ```
+
+Before the first `npm run test:e2e`, install the browser with `npx playwright install chromium` in `packages/web`, or point `E2E_CHROME` to an installed Chrome.
+
+The local page saves a report as JSON or as an offline HTML file that anyone can open in a browser ([format](docs/formats/report.md)). The HTML report is the same screens, read only, built into one file by `npm run build:report -w @roster-radius/web` (in `packages/web/dist-report`).
 
 The page is built with React, Vite and TypeScript, and the engine runs in a Web Worker ([ADR 0002](docs/adr/0002-local-page-react-vite.md)).
 

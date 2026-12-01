@@ -21,6 +21,12 @@ describe('incident mode on the synthetic district', async () => {
     expect(JSON.stringify(r)).not.toContain('or-u-');
   });
 
+  it('says when the analysis it comes from is incomplete', () => {
+    expect(incidentReport({ flows, roster, scope: acme, notifiedOn: '2026-12-15' }).completeness).toBeUndefined();
+    const partial = incidentReport({ flows, roster, scope: acme, notifiedOn: '2026-12-15', completeness: { complete: false, rowsLeftOut: 2 } });
+    expect(partial.completeness).toEqual({ complete: false, rowsLeftOut: 2 });
+  });
+
   it('gives the Illinois deadlines from the date the district was notified', () => {
     const r = incidentReport({ flows, roster, scope: acme, notifiedOn: '2026-12-15', state: 'IL' });
     const parent = r.deadlines.find((d) => d.duty.id === 'il.parent_notice');

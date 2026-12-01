@@ -1,6 +1,7 @@
 import { getField, SENSITIVITY_CLASSES, type ExhibitBCategory, type FieldKey } from '../catalog/index.js';
 import { declaresData, type Declaration } from '../declared/read.js';
 import { exposureWithIds, type Range, type ResolvedFlow, type WeightOverrides } from '../exposure/formula.js';
+import { inSentence, listOf } from '../text.js';
 
 /**
  * Disclosure versus flow, v0.1 (task 1.4.10).
@@ -73,7 +74,7 @@ const categoriesOf = (keys: readonly FieldKey[]) =>
   [...new Set(keys.map((k) => getField(k)!.exhibitB).filter((c): c is ExhibitBCategory => c !== null))].sort((a, b) => a.localeCompare(b));
 const hasStudents = (f: ResolvedFlow) => f.students === undefined || (f.students instanceof Set ? f.students.size > 0 : (f.students as { count: number }).count > 0);
 const sortStrings = (xs: Iterable<string>) => [...new Set(xs)].sort((a, b) => a.localeCompare(b));
-const list = (keys: readonly FieldKey[]) => keys.map((k) => getField(k)!.label).join(', ');
+const list = (keys: readonly FieldKey[]) => listOf(keys.map((k) => inSentence(getField(k)!.label)));
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 const people = (r: Range) =>
   r.max === 0 ? 'an unknown number of students' : r.min === r.max ? plural(r.max, 'student') : `${r.min.toLocaleString('en-US')} to ${plural(r.max, 'student')}`;
@@ -133,7 +134,7 @@ export function compareDisclosure(input: DisclosureInput): DisclosureResult {
           students,
           lines: entries.map((d) => d.line),
           inventoryLines: inventoryLines(appFlows),
-          message: `The published list names ${vendorId} only for ${named.join(', ')}, but ${appId} also receives data about ${people(students)} (${list(fields)}). Add the app to the publication.`,
+          message: `The published list names ${vendorId} only for ${listOf(named)}, but ${appId} also receives data about ${people(students)} (${list(fields)}). Add the app to the publication.`,
         });
         continue;
       }
@@ -163,7 +164,7 @@ export function compareDisclosure(input: DisclosureInput): DisclosureResult {
         students,
         lines: covering.map((d) => d.line),
         inventoryLines: inventoryLines(carrying),
-        message: `${appId} receives ${list(fields)} for ${people(students)}, but the published list for ${vendorId} does not include ${cats.join(', ')}. Update the publication, or stop sharing these fields.`,
+        message: `${appId} receives ${list(fields)} for ${people(students)}, but the published list for ${vendorId} does not include ${listOf(cats, 'or')}. Update the publication, or stop sending ${fields.length === 1 ? 'it' : 'these fields'}.`,
       });
     }
   }

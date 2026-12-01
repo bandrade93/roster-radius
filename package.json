@@ -5,6 +5,7 @@
     "dev": "npm run dev -w @roster-radius/web",
     "build": "npm run build -w @roster-radius/web",
     "test": "vitest run",
+    "test:e2e": "npm run test:e2e -w @roster-radius/web",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/web",
     "synthetic": "tsx scripts/generate-synthetic.ts",
     "fields": "tsx scripts/generate-fields.ts"

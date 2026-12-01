@@ -10,7 +10,7 @@ export {
 } from './states.js';
 export {
   ALERT_FEDERAL_BASIS,
-  CLASS_FEDERAL_BASIS,
+  FIELD_FEDERAL_BASIS,
   FEDERAL_LAWS,
   FEDERAL_PROVISIONS,
   getProvision,

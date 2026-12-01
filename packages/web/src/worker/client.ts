@@ -1,7 +1,7 @@
-import type { AnalysisRequest, Answer, WorkerRequest, WorkerResponse } from './protocol';
+import type { AnalysisRequest, AnalysisRequester, Answer, WorkerRequest, WorkerResponse } from './protocol';
 
 /** Sends requests to the analysis worker and resolves each with its answer. */
-export class AnalysisClient {
+export class AnalysisClient implements AnalysisRequester {
   private next = 1;
   private readonly pending = new Map<number, (answer: WorkerResponse) => void>();
 

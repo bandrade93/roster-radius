@@ -26,10 +26,12 @@ The same content is kept as data in [`laws/federal.ts`](../../packages/core/src/
 | Alert | Federal basis |
 |---|---|
 | Password | FERPA, legitimate educational interest |
-| Unnecessary field | FERPA, legitimate educational interest; for meal eligibility, also the National School Lunch Act; for special education, also IDEA |
+| Unnecessary field | FERPA, legitimate educational interest; for meal eligibility, also the National School Lunch Act; for special education and disability, also IDEA; for survey responses, also PPRA |
 | No contract, contract expired, contract expiring, contract mismatch | FERPA, school official (direct control) |
 | Review field | FERPA, legitimate educational interest |
 | Unclassified app | None: it asks the district to classify an app so the other checks can run |
+
+The laws beyond FERPA are tied to the fields they protect, not to whole sensitivity classes: the special status class holds both meal eligibility and special education, and each is protected by its own law. Every alert that involves one of these fields cites that law, whatever the rule.
 
 An alert is not a finding that the law was broken. It points to a flow the district should be able to justify under these rules.
 

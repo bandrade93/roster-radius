@@ -3,7 +3,10 @@ node_modules/
 
 # Build and test output
 dist/
+dist-report/
 coverage/
+test-results/
+playwright-report/
 *.tsbuildinfo
 
 # Logs

@@ -1,0 +1,100 @@
+.simulator {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.option input {
+  width: 18px;
+  height: 18px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.controls .legend {
+  margin: 0;
+}
+
+.select {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--text-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  font-size: var(--text-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.description {
+  color: var(--color-text-muted);
+}
+
+.population {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.drop {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dropNote {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-subtle);
+}
+
+.still {
+  color: var(--color-high-text);
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}
+
+.error {
+  color: var(--color-error-text);
+}
